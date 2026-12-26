@@ -43,18 +43,19 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          update: false
+          # MPFR 4.2.2-5 fixed GMP DLL imports in the static archive.
+          update: true
           cache: true
           install: >-
             mingw-w64-x86_64-toolchain
             mingw-w64-x86_64-autotools
             mingw-w64-x86_64-gettext-tools
+            mingw-w64-x86_64-gmp
+            mingw-w64-x86_64-mpfr
             make
             texinfo
             bison
             flex
-            gmp
-            mpfr
 
       - name: "[Linux] Build binutils"
         if: runner.os == 'Linux'
@@ -77,6 +78,8 @@ jobs:
           export ac_cv_header_term_h=no
           export ac_cv_header_ncurses_term_h=no
           export ac_cv_search_tgetent=no
+          # Both gmp.h and mpfr.h use this to select static declarations.
+          export CPPFLAGS="${CPPFLAGS:+$CPPFLAGS }-DGMP_STATICLIB"
           PREFIX=$(cygpath -m "${{ runner.temp }}/binutils")
           ./configure --target=z80-none-elf --disable-tui --without-curses --with-zstd=no --disable-sim --enable-unit-tests --disable-nls --disable-plugins --disable-shared --enable-static --without-python --without-guile --disable-source-highlight --without-debuginfod --prefix="$PREFIX"
           make configure-host && make -j4 LDFLAGS="-all-static" MAKEINFO=true && make install-strip -j4 MAKEINFO=true
