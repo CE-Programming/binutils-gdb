@@ -11,10 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runs-on: [ubuntu-22.04, macos-15-intel, macos-15, windows-latest]
+        runs-on: [ubuntu-22.04, ubuntu-22.04-arm, macos-15-intel, macos-15, windows-latest]
         include:
           - runs-on: ubuntu-22.04
             install-output-ext: "tar.gz"
+          - runs-on: ubuntu-22.04-arm
+            install-output-ext: "tar.gz"
+            arch-suffix: "-arm"
           - runs-on: macos-15-intel
             arch-suffix: "-intel"
             install-output-ext: "tar.gz"
@@ -166,6 +169,12 @@ jobs:
         with:
           name: binutils-Linux
           path: ${{github.workspace}}/ubuntu
+      
+      - name: Download Ubuntu ARM binutils
+        uses: actions/download-artifact@v8
+        with:
+          name: binutils-Linux-arm
+          path: ${{github.workspace}}/ubuntu-arm
 
       - name: Download macOS Intel binutils
         uses: actions/download-artifact@v8
@@ -189,6 +198,11 @@ jobs:
         run: |
           cd ubuntu
           mv binutils-Linux.tar.gz ../binutils_ubuntu_nightly.tar.gz
+      
+      - name: Create Ubuntu ARM Nightly
+        run: |
+          cd ubuntu-arm
+          mv binutils-Linux.tar.gz ../binutils_ubuntu-arm_nightly.tar.gz
 
       - name: Create macOS Intel Nightly
         run: |
@@ -215,6 +229,7 @@ jobs:
           prerelease: true
           files: |
             binutils_ubuntu_nightly.tar.gz
+            binutils_ubuntu-arm_nightly.tar.gz
             binutils_macos_intel_nightly.tar.gz
             binutils_macos_arm_nightly.tar.gz
             binutils_windows_nightly.zip
